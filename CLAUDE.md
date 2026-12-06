@@ -2,13 +2,16 @@
 
 ## Product Context
 
-Peer Connect는 **신뢰 기반 개발자 네트워크**입니다.
-프로덕트 철학, 현재 상태, 로드맵은 `.planning/PRODUCT.md`를 참조하세요.
-
-작업 시작 전에 반드시 `.planning/PRODUCT.md`를 읽고, 현재 Phase와 우선순위를 확인하세요.
+Peer Connect는 **아는 사람에게 감사 편지·칭찬·추천서를 써 주는 서비스**로 방향을 바꾸는 중입니다 (2026-12-06 결정).
+사람을 연결하는 네트워크 기능(모임, 멤버 디렉토리, 초대 성장 루프)은 더 이상 우선순위가 아닙니다.
+프로덕트 방향과 이력은 `.planning/PRODUCT.md`를 참조하세요. 작업 전에 반드시 읽을 것.
 
 ## Tech Stack
 
+- **구조**: 단일 SvelteKit 앱. pnpm 모노레포 전환은 중단하고 되돌렸다 (어드민 앱 코드는 `feat/monorepo` 브랜치에 남아 있음).
+- **백엔드 (예정)**: NestJS. 레포 소유자가 NestJS를 익히려고 별도 레포에서 직접 개발한다.
+  - DB와 로그인은 기존 Supabase(Postgres, Google OAuth)를 그대로 쓴다. NestJS는 Supabase Auth 토큰을 검증한다.
+  - 에이전트는 기본적으로 설명·리뷰·힌트로 돕고, 소유자가 요청한 부분만 구현한다.
 - **프레임워크**: SvelteKit (SSR, Svelte 5 runes 문법 사용)
 - **DB/Auth/Storage**: Supabase
 - **스타일링**: Tailwind CSS (커스텀 `peer-*` 디자인 토큰)
@@ -43,7 +46,7 @@ src/routes/gatherings/          — 모임 게시판
 
 에이전트가 자율적으로 프로덕트를 개선할 때의 기준:
 
-1. `.planning/PRODUCT.md`의 Phase 순서를 존중 (Phase 1 → 2 → 3)
+1. `.planning/PRODUCT.md`의 현재 방향(감사·칭찬·추천서 쓰기)을 따를 것. 피벗 이전 로드맵(Phase 1~3)은 참고용
 2. 작은 단위로 구현하고 독립 배포 가능하게
 3. 기존 기능(인증, 초대, 추천서)을 깨뜨리지 않도록 보수적으로
 4. 보안(인증, 권한)은 절대 타협하지 않음
