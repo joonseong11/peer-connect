@@ -2,36 +2,22 @@
 
 ## Product Context
 
-Peer Connect는 **신뢰 기반 개발자 네트워크**입니다.
-프로덕트 철학, 현재 상태, 로드맵은 `.planning/PRODUCT.md`를 참조하세요.
-
-작업 시작 전에 반드시 `.planning/PRODUCT.md`를 읽고, 현재 Phase와 우선순위를 확인하세요.
+Peer Connect는 **아는 사람에게 감사 편지·칭찬·추천서를 써 주는 서비스**로 방향을 바꾸는 중입니다 (2026-12-06 결정).
+사람을 연결하는 네트워크 기능(모임, 멤버 디렉토리, 초대 성장 루프)은 더 이상 우선순위가 아닙니다.
+프로덕트 방향과 이력은 `.planning/PRODUCT.md`를 참조하세요. 작업 전에 반드시 읽을 것.
 
 ## Tech Stack
 
-- **구조**: pnpm Workspaces 모노레포 (`apps/*`, `packages/*`)
+- **구조**: 단일 SvelteKit 앱. pnpm 모노레포 전환은 중단하고 되돌렸다 (어드민 앱 코드는 `feat/monorepo` 브랜치에 남아 있음).
+- **백엔드 (예정)**: NestJS. 레포 소유자가 NestJS를 익히려고 별도 레포에서 직접 개발한다.
+  - DB와 로그인은 기존 Supabase(Postgres, Google OAuth)를 그대로 쓴다. NestJS는 Supabase Auth 토큰을 검증한다.
+  - 에이전트는 기본적으로 설명·리뷰·힌트로 돕고, 소유자가 요청한 부분만 구현한다.
 - **프레임워크**: SvelteKit (SSR, Svelte 5 runes 문법 사용)
 - **DB/Auth/Storage**: Supabase
-- **스타일링**: Tailwind CSS (커스텀 `peer-*` 디자인 토큰, `packages/shared/src/tailwind.config.cjs`)
+- **스타일링**: Tailwind CSS (커스텀 `peer-*` 디자인 토큰)
 - **이메일**: Resend
-- **배포**: Vercel (각 앱 별도 프로젝트)
+- **배포**: Vercel
 - **패키지 매니저**: pnpm
-
-## Monorepo Structure
-
-```
-apps/
-  web/          — @peer/web: 서비스 앱 (기존 메인 앱)
-  admin/        — @peer/admin: 어드민 앱 (CRUD 관리)
-packages/
-  shared/       — @peer/shared: 공유 서버유틸, 타입, Tailwind 토큰
-supabase/       — 공유 DB 마이그레이션 (루트에 위치)
-```
-
-- **공유 패키지 import**: `@peer/shared/server`, `@peer/shared/utils`, `@peer/shared/config`, `@peer/shared/tailwind`
-- **`$env` 규칙**: 공유 패키지에서는 SvelteKit `$env` 직접 사용 금지. 앱 레이어에서 파라미터로 주입.
-- **빌드**: `pnpm build` (전체), `pnpm --filter @peer/web build` (개별)
-- **개발**: `pnpm dev` (web), `pnpm dev:admin` (admin, port 5174)
 
 ## Conventions
 
@@ -45,23 +31,22 @@ supabase/       — 공유 DB 마이그레이션 (루트에 위치)
 ## Key Files
 
 ```
-apps/web/src/lib/config.ts                    — 기능 플래그 (초대 활성화 등)
-apps/web/src/lib/server/invite.ts             — 초대 시스템 로직
-apps/web/src/lib/server/externalEndorsement.ts — 외부 추천서 클레임
-apps/web/src/lib/server/notifications.ts       — 이메일 알림
-apps/web/src/routes/api/badge/                 — GitHub 배지 SVG 생성
-apps/web/src/routes/members/                   — 멤버 디렉토리 & 프로필
-apps/admin/src/hooks.server.ts                 — 어드민 인증 + is_admin 체크
-packages/shared/src/server/                    — 공유 Supabase/이메일 유틸
-packages/shared/src/tailwind.config.cjs        — 디자인 토큰 canonical source
-.planning/PRODUCT.md                           — 프로덕트 비전 & 로드맵
+src/lib/config.ts              — 기능 플래그 (초대 활성화 등)
+src/lib/server/invite.ts       — 초대 시스템 로직
+src/lib/server/externalEndorsement.ts — 외부 추천서 클레임
+src/lib/server/notifications.ts — 이메일 알림
+src/routes/api/badge/           — GitHub 배지 SVG 생성
+src/routes/members/             — 멤버 디렉토리 & 프로필
+src/routes/invite/              — 초대 관리
+src/routes/gatherings/          — 모임 게시판
+.planning/PRODUCT.md            — 프로덕트 비전 & 로드맵
 ```
 
 ## Autonomous Work Guidelines
 
 에이전트가 자율적으로 프로덕트를 개선할 때의 기준:
 
-1. `.planning/PRODUCT.md`의 Phase 순서를 존중 (Phase 1 → 2 → 3)
+1. `.planning/PRODUCT.md`의 현재 방향(감사·칭찬·추천서 쓰기)을 따를 것. 피벗 이전 로드맵(Phase 1~3)은 참고용
 2. 작은 단위로 구현하고 독립 배포 가능하게
 3. 기존 기능(인증, 초대, 추천서)을 깨뜨리지 않도록 보수적으로
 4. 보안(인증, 권한)은 절대 타협하지 않음
